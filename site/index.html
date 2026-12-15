@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Diffscope — native, local Git review for macOS</title>
-<meta name="description" content="Diffscope is a fast, native Git diff viewer for reviewing and committing changes on macOS. Split diffs, review comments, pull requests, AI review and an embedded terminal — no webview.">
+<meta name="description" content="Diffscope is a fast, native Git diff viewer for reviewing and committing changes on macOS. Split diffs, review comments, pull requests and an embedded terminal — no webview.">
 <meta name="theme-color" content="#f6f5f1">
 <link rel="canonical" href="https://volcanicll.github.io/Diffscope/">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://volcanicll.github.io/Diffscope/">
 <meta property="og:title" content="Diffscope — native, local Git review for macOS">
-<meta property="og:description" content="A fast, native Git diff viewer for reviewing and committing changes on macOS. Split diffs, review comments, pull requests, AI review and an embedded terminal — no webview.">
+<meta property="og:description" content="A fast, native Git diff viewer for reviewing and committing changes on macOS. Split diffs, review comments, pull requests and an embedded terminal — no webview.">
 <meta property="og:image" content="https://volcanicll.github.io/Diffscope/icon.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>
@@ -137,6 +137,18 @@ h1 .accent{color:var(--accent-deep);position:relative;white-space:nowrap}
 .specimen .ln.add{background:var(--green-soft);box-shadow:inset 3px 0 0 var(--green)}
 .specimen .ln.del{background:var(--red-soft);box-shadow:inset 3px 0 0 var(--red)}
 .specimen .ln.ctx{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+
+/* the specimen's syntax colours */
+.kw{color:#c25a12}
+.fnc{color:#a46c00}
+.str{color:#5e8f00}
+.cm{color:#9a9da3;font-style:italic}
+.ty{color:#2b7fc4}
+html[data-theme="dark"] .kw{color:#ff9a52}
+html[data-theme="dark"] .fnc{color:#e9b45c}
+html[data-theme="dark"] .str{color:#e6cf62}
+html[data-theme="dark"] .cm{color:#6b7079}
+html[data-theme="dark"] .ty{color:#6fc0ef}
 .wi{border-radius:3px;padding:0 1px}
 .wi.wa{background:color-mix(in srgb,var(--green) 34%,transparent)}
 .wi.wd{background:color-mix(in srgb,var(--red) 30%,transparent)}
@@ -151,197 +163,9 @@ h1 .accent{color:var(--accent-deep);position:relative;white-space:nowrap}
 /* ---------- app stage ---------- */
 .stage{padding:56px 0 20px}
 .stage .wrap{max-width:1240px;padding:0 24px}
-.window{position:relative;background:var(--win-bg);border:1px solid var(--line-2);border-radius:14px;
-  overflow:hidden;box-shadow:var(--shadow-window)}
-/* title bars */
-.win-top{display:grid;grid-template-columns:250px minmax(0,1fr);height:38px;background:var(--win-head);
-  border-bottom:1px solid var(--line)}
-.side-top{display:flex;align-items:center;gap:6px;min-width:0;padding:0 10px;background:var(--win-side);
-  border-right:1px solid var(--line)}
-.main-top{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:0 12px}
-.repo-name{font-size:13px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;flex:0 0 auto}
-.tabs{display:flex;flex:1;min-width:0;gap:2px;padding:2px;border-radius:8px;
-  background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.tabs button{display:flex;flex:1;min-width:0;height:24px;align-items:center;justify-content:center;gap:3px;
-  border-radius:6px;font:600 10px/1 var(--sans);color:var(--ink-2);white-space:nowrap;
-  transition:background .2s,color .2s,box-shadow .2s}
-.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.10)}
-.tabs svg{width:13px;height:13px}
-.tool{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--ink-2);flex:0 0 auto;
-  transition:background .2s,color .2s,transform .2s var(--ease)}
-.tool:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
-.tool:active{transform:scale(.92)}
-.tool.on,.tool[aria-pressed="true"]{color:var(--accent-deep)}
-.tool svg{width:15px;height:15px}
-.branch-chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;
-  color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:4px 8px;flex:0 0 auto}
-.branch-chip svg{width:12px;height:12px}
-.scope-wrap,.view-wrap,.more-wrap{position:relative;display:flex;flex:0 0 auto}
-.scope-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border:1px solid var(--line-2);
-  border-radius:999px;background:var(--surface);color:var(--ink);font:600 11px/1 var(--sans);
-  box-shadow:0 1px 1px rgba(0,0,0,.04);white-space:nowrap;transition:background .15s}
-.scope-btn:hover{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
-.scope-btn svg{width:11px;height:11px;color:var(--ink-3)}
-.actions{display:flex;align-items:center;gap:2px;margin-left:auto;flex:0 0 auto}
-.menu{position:absolute;top:calc(100% + 6px);z-index:40;min-width:184px;padding:4px;border:1px solid var(--line-2);
-  border-radius:9px;background:var(--surface);box-shadow:var(--shadow-card)}
-.menu[hidden],.view-pop[hidden]{display:none}
-.scope-menu{left:0}
-.more-menu{right:0}
-.menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;
-  padding:7px 8px;border-radius:6px;font-size:11.5px;color:var(--ink-2);text-align:left;transition:background .15s,color .15s}
-.menu button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
-.menu button.on{color:var(--ink);font-weight:600}
-.menu .count{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
-.view-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:45;width:276px;padding:9px;
-  border:1px solid var(--line-2);border-radius:10px;background:var(--surface);box-shadow:var(--shadow-card)}
-.pop-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px}
-.pop-label{font-size:11px;font-weight:600;color:var(--ink-3)}
-.pop-sep{height:1px;margin:6px 4px;background:var(--line)}
-.check{display:flex;align-items:center;gap:7px;padding:6px 4px;font-size:11.5px;color:var(--ink);cursor:pointer}
-.check .box{display:grid;place-items:center;width:14px;height:14px;flex:0 0 auto;border:1px solid var(--line-2);
-  border-radius:4px;transition:background .15s,border-color .15s}
-.check .box.on{background:var(--accent);border-color:var(--accent)}
-.check .box.on::after{content:"";width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;
-  transform:rotate(45deg) translateY(-1px)}
-.view-pop .seg button{padding:3px 8px;font-size:10.5px}
-.badge{font-family:var(--mono);font-size:11px;color:var(--ink-3);flex:0 0 auto}
-.seg{display:flex;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:8px;padding:2px;flex:0 0 auto}
-.seg button{padding:4px 11px;border-radius:6px;font-size:11.5px;font-weight:500;color:var(--ink-2);transition:all .25s}
-.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.win-body{display:grid;grid-template-columns:250px minmax(0,1fr);height:584px}
-
-/* sidebar */
-.side{display:flex;flex-direction:column;min-height:0;padding:10px;background:var(--win-side);border-right:1px solid var(--line)}
-.filter{display:flex;align-items:center;gap:7px;padding:6px 10px;margin-bottom:8px;font-size:12px;color:var(--ink-3);
-  background:var(--surface);border:1px solid var(--line-2);border-radius:8px;transition:box-shadow .2s,border-color .2s}
-.filter:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.filter input{width:100%;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-family:var(--sans)}
-.filter input::placeholder{color:var(--ink-3)}
-.tree-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid transparent;border-radius:7px;
-  cursor:pointer;transition:background .2s,border-color .2s}
-.tree-row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.tree-row.sel{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow-card)}
-.tree-row.off{display:none}
-.ficon{flex:0 0 auto;font-family:var(--mono);font-size:12px}
-.fname{font-family:var(--mono);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fcount{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);white-space:nowrap}
-.fcount b{font-weight:600}
-.pc{color:var(--green-deep)}
-.mc{color:var(--red-deep)}
-.letter{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-weight:700;border-radius:4px;padding:1px 5px}
-.l-m{color:var(--accent-deep);background:var(--accent-soft)}
-.l-u{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
-.tree-empty{display:none;padding:14px 8px;font-size:12px;color:var(--ink-3)}
-.side .spacer{flex:1}
-.total{display:flex;padding:10px 8px 6px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
-.commit-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 0;border-radius:9px;
-  font-size:12.5px;font-weight:600;color:#fff;background:linear-gradient(150deg,#ffa452,var(--accent-deep));
-  box-shadow:0 3px 10px -3px rgba(207,114,28,.5);transition:filter .2s,transform .2s var(--ease)}
-.commit-btn:hover{filter:brightness(1.05)}
-.commit-btn:active{transform:scale(.97)}
-.commit-btn svg{width:14px;height:14px}
-
-/* cards + diff */
-.cards{display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px 16px 22px;overflow-y:auto;scroll-behavior:smooth}
-.cards::-webkit-scrollbar{width:8px}
-.cards::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
-.card{flex:0 0 auto;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;overflow:hidden;
-  box-shadow:var(--shadow-card);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out),box-shadow .3s}
-.card.hide{opacity:0;transform:translateY(8px) scale(.99);pointer-events:none}
-.card.none{display:none}
-.card.is-viewed .card-body{opacity:.45}
-.card-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12.5px}
-.caret{width:14px;font-size:10px;color:var(--ink-3);transition:transform .3s var(--ease)}
-.card.collapsed .caret{transform:rotate(-90deg)}
-.card-head .fn{font-family:var(--mono);font-size:12.5px;font-weight:700}
-.card-head .spacer{flex:1}
-.chip{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);background:color-mix(in srgb,var(--ink) 5%,transparent);
-  border-radius:6px;padding:2px 8px}
-.viewed{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line-2);border-radius:99px;
-  font-size:11px;font-weight:500;color:var(--ink-2);transition:all .25s}
-.viewed:hover{border-color:var(--green-deep);color:var(--green-deep)}
-.viewed .box{width:12px;height:12px;border:1.5px solid var(--ink-3);border-radius:4px;display:grid;place-items:center;transition:all .2s}
-.viewed.done{background:var(--green-soft);border-color:transparent;color:var(--green-deep)}
-.viewed.done .box{background:var(--green-deep);border-color:var(--green-deep)}
-.viewed.done .box::after{content:"";width:3.5px;height:6.5px;border:solid #fff;border-width:0 2px 2px 0;
-  transform:rotate(45deg) translateY(-1px)}
-.viewed.pop{animation:pop .35s var(--ease)}
-@keyframes pop{45%{transform:scale(1.1)}}
-.card-body{max-height:600px;transition:max-height .4s var(--ease-out),opacity .35s}
-.card.collapsed .card-body{max-height:0!important;opacity:0}
-.diff{font-family:var(--mono);font-size:12px;line-height:1.85}
-.diff-split{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-.half{min-width:0;border-right:1px solid var(--line)}
-.half:last-child{border-right:0}
-.ln{display:flex;padding:0 10px 0 0;white-space:pre;overflow:hidden}
-.ln .gutter{flex:0 0 42px;width:42px;padding-right:10px;text-align:right;font-size:11px;color:var(--ink-3);opacity:.75;user-select:none}
-.ln .ln-t{min-width:0;overflow:hidden}
-.ln.add{background:var(--green-soft);box-shadow:inset 3px 0 0 var(--green)}
-.ln.add .gutter{color:var(--green-deep);opacity:1}
-.ln.del{background:var(--red-soft);box-shadow:inset 3px 0 0 var(--red)}
-.ln.del .gutter{color:var(--red-deep);opacity:1}
-.ln.ctx{background:color-mix(in srgb,var(--ink) 3%,transparent)}
-.ln.add .ln-t{color:var(--green-deep)}
-.kw{color:#c25a12}
-.fnc{color:#a46c00}
-.str{color:#5e8f00}
-.cm{color:#9a9da3;font-style:italic}
-.num{color:#8357b8}
-.ty{color:#2b7fc4}
-.op{color:#4e535c}
-html[data-theme="dark"] .kw{color:#ff9a52}
-html[data-theme="dark"] .fnc{color:#e9b45c}
-html[data-theme="dark"] .str{color:#a6cf62}
-html[data-theme="dark"] .cm{color:#6b7079}
-html[data-theme="dark"] .num{color:#c9a5f5}
-html[data-theme="dark"] .ty{color:#6fc0ef}
-html[data-theme="dark"] .op{color:#b7b4a8}
-.fold{display:flex;align-items:center;gap:12px;padding:5px 12px 5px 8px;background:var(--win-fold);
-  border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
-.fold .fup{width:18px;height:18px;display:grid;place-items:center;border-radius:5px;color:var(--ink-2)}
-.fold .fup:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.fold .exp{color:var(--blue);font-weight:600;cursor:pointer}
-.fold .exp:hover{opacity:.75}
-.ctx-wrap{max-height:0;overflow:hidden;transition:max-height .45s var(--ease-out)}
-.ctx-wrap.open{max-height:300px}
-
-/* AI card */
-.ai-card{border-color:color-mix(in srgb,var(--purple) 38%,transparent);
-  background:linear-gradient(170deg,color-mix(in srgb,var(--purple) 5%,var(--surface)),var(--surface))}
-.ai-card.hidden{display:none}
-.ai-tag{font-family:var(--mono);font-size:9.5px;font-weight:700;color:#fff;background:var(--purple);border-radius:4px;padding:1px 6px}
-.ai-note{display:flex;gap:8px;padding:9px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--ink-2)}
-.ai-note b{flex:0 0 auto;color:var(--ink)}
-
-/* toast + modal */
-.toast{position:absolute;top:62px;left:50%;z-index:20;transform:translate(-50%,-8px);opacity:0;pointer-events:none;
-  background:var(--ink);color:var(--bg);border-radius:99px;padding:7px 16px;font-size:12px;font-weight:600;
-  box-shadow:0 10px 28px rgba(0,0,0,.28);transition:opacity .3s,transform .3s var(--ease)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.overlay{position:absolute;inset:0;z-index:15;display:grid;place-items:center;background:rgba(10,12,16,.38);
-  backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
-.overlay.open{opacity:1;pointer-events:auto}
-.modal{width:min(400px,90%);background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:18px;
-  box-shadow:0 28px 70px rgba(0,0,0,.35);transform:translateY(12px) scale(.98);transition:transform .3s var(--ease)}
-.overlay.open .modal{transform:none}
-.modal h4{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;font-weight:700}
-.modal input,.modal textarea{width:100%;padding:8px 11px;font-family:var(--sans);font-size:13px;color:var(--ink);
-  background:var(--win-bg);border:1px solid var(--line-2);border-radius:8px;outline:0;transition:border-color .2s,box-shadow .2s}
-.modal input:focus,.modal textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.modal textarea{height:64px;margin-top:8px;resize:none}
-.m-list{display:flex;flex-direction:column;gap:6px;margin:12px 0}
-.m-row{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none}
-.m-row .cb{width:15px;height:15px;border:1.5px solid var(--line-2);border-radius:4px;display:grid;place-items:center;transition:all .2s}
-.m-row.on{color:var(--ink)}
-.m-row.on .cb{background:var(--green-deep);border-color:var(--green-deep)}
-.m-row.on .cb::after{content:"";width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-1px)}
-.m-foot{display:flex;gap:10px}
-.m-cancel{flex:1;padding:9px 0;border:1px solid var(--line-2);border-radius:9px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
-.m-cancel:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.m-commit{flex:1.7;padding:9px 0;border-radius:9px;font-size:12.5px;font-weight:600;color:#fff;
-  background:linear-gradient(150deg,#ffa452,var(--accent-deep));box-shadow:0 3px 10px -3px rgba(207,114,28,.5)}
-.m-commit:hover{filter:brightness(1.05)}
+.shot{margin:0;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;
+  background:var(--win-bg);box-shadow:var(--shadow-window)}
+.shot img{display:block;width:100%;height:auto}
 
 /* ---------- sections ---------- */
 section{padding:108px 0}
@@ -359,10 +183,6 @@ section{padding:108px 0}
 .cell p{font-size:13.5px;line-height:1.6;color:var(--ink-2)}
 .cell code,.keys-note code{font-family:var(--mono);font-size:.9em;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:4px;padding:1px 5px}
 .cell.wide{grid-column:span 7}
-.cell.full{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic title" "ic text";column-gap:18px;align-items:start}
-.cell.full .ic{grid-area:ic}
-.cell.full h3{grid-area:title}
-.cell.full p{grid-area:text}
 .cell .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .pill{font-family:var(--mono);font-size:10.5px;color:var(--ink-2);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
 .pill.hot{color:var(--accent-deep);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft)}
@@ -371,11 +191,6 @@ section{padding:108px 0}
 .mini-diff .a{background:var(--green-soft);box-shadow:inset 2px 0 0 var(--green);padding-left:8px}
 .mini-diff .d{background:var(--red-soft);box-shadow:inset 2px 0 0 var(--red);padding-left:8px}
 .mini-diff .m{color:var(--ink-3);padding-left:8px}
-.ai-preview{display:flex;flex-direction:column;gap:7px;margin-top:18px;font-family:var(--mono);font-size:11px}
-.ai-preview div{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--win-side)}
-.ai-preview .sq{width:6px;height:6px;border-radius:2px;background:var(--purple);flex:0 0 auto}
-.ai-preview .nm{font-weight:700}
-.ai-preview .rest{color:var(--ink-2)}
 
 /* native section */
 .native{background:linear-gradient(150deg,#1d2027,#262a33);color:#ecebe5;padding:96px 0;margin:0}
@@ -454,7 +269,6 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
   .specimen{display:none}
   .bento{grid-template-columns:repeat(2,1fr)}
   .cell{grid-column:auto}
-  .cell.full{grid-column:1/-1}
   .native .wrap{grid-template-columns:1fr;gap:40px}
   .install .wrap{grid-template-columns:1fr}
 }
@@ -464,16 +278,7 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
   .wrap{padding:0 20px}
   .hero{padding-top:120px}
   .proof .wrap{grid-template-columns:repeat(2,1fr)}
-  .win-body{grid-template-columns:1fr;height:520px}
-  .side{display:none}
-  .stage .wrap{overflow-x:auto;overscroll-behavior-x:contain}
-  .window{min-width:720px}
-  .win-top{grid-template-columns:1fr}
-  .side-top{display:none}
   .bento{grid-template-columns:1fr}
-  .cell,.cell.full{grid-column:auto}
-  .cell.full{display:block}
-  .cell.full .ic{margin-bottom:16px}
   .keys{grid-template-columns:1fr;gap:0}
   section{padding:76px 0}
   .download{padding:26px}
@@ -481,9 +286,8 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
 }
 @media(max-width:560px){
   .bento{grid-template-columns:1fr}
-  .cell,.cell.wide,.cell.full{grid-column:auto}
+  .cell,.cell.wide{grid-column:auto}
   .proof .wrap{grid-template-columns:1fr 1fr;gap:16px}
-  .branch-chip{display:none}
   h1{font-size:clamp(34px,10vw,46px)}
   .hero-meta{gap:12px}
 }
@@ -517,7 +321,8 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
       <span class="eyebrow fade-up d1"><i></i>Native Git review for macOS</span>
       <h1 class="fade-up d2">Review the change.<br><span class="accent">Skip the noise.</span></h1>
       <p class="lede fade-up d3">Diffscope opens your working tree, a commit, a branch or a pull request in a fast,
-        native window: split diffs, word-level highlights, review comments and an AI pass — all local, all keyboard-friendly.
+        native window: split diffs, word-level highlights, review comments and a terminal —
+        all local, all keyboard-friendly.
         <b>No webview. No JavaScript.</b></p>
       <div class="cta fade-up d3">
         <a class="btn btn-primary" href="https://github.com/volcanicll/diffscope/releases/latest">
@@ -530,7 +335,7 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
         </a>
       </div>
       <div class="hero-meta fade-up d4">
-        <span><i style="background:var(--green)"></i>92 automated tests</span>
+        <span><i style="background:var(--green)"></i>115 automated tests</span>
         <span><i style="background:var(--accent)"></i>macOS native window</span>
         <span><i style="background:var(--blue)"></i>MIT licensed</span>
       </div>
@@ -553,270 +358,16 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
       <div><b>GPU-drawn native UI</b><span>Go + MyGo, no webview</span></div>
       <div><b>Word-level diffs</b><span>split or unified</span></div>
       <div><b>Review, then commit</b><span>only the files you choose</span></div>
-      <div><b>PRs &amp; AI review</b><span>read-only, your own agent</span></div>
+      <div><b>Pull request review</b><span>threads, replies, approvals</span></div>
     </div>
   </div>
 
-  <!-- interactive app window -->
+  <!-- the app itself -->
   <div class="stage">
     <div class="wrap">
-      <div class="window" role="region" aria-label="Interactive Diffscope demo">
-        <div class="win-top">
-          <div class="side-top">
-            <button class="tool" title="Hide sidebar" aria-label="Hide sidebar">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
-            </button>
-            <div class="tabs" role="tablist" aria-label="Sidebar">
-              <button class="on" role="tab" aria-selected="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h18M3 12h12M3 18h7"/><path d="m13 15 3 3 5-5" opacity=".55"/></svg>
-                Files
-              </button>
-              <button role="tab" aria-selected="false">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-                History
-              </button>
-              <button role="tab" aria-selected="false">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.3"/><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="8" r="2.3"/><path d="M6 8.3v7.4M18 10.3c0 4-2 5-5.5 5.6"/></svg>
-                Pulls
-              </button>
-            </div>
-          </div>
-          <div class="main-top">
-            <span class="repo-name" title="~/code/diffscope">Diffscope</span>
-            <span class="branch-chip">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="4" cy="4" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="6" r="1.6"/><path d="M4 5.6v4.8M12 7.6c0 2.2-3 2.4-6 3"/></svg>
-              main
-            </span>
-            <div class="scope-wrap">
-              <button class="scope-btn" id="scopeBtn" aria-haspopup="menu" aria-expanded="false">
-                <span id="scopeLabel">All changes</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-              </button>
-              <div class="menu scope-menu" id="scopeMenu" role="menu" hidden>
-                <button class="on" data-scope="all" role="menuitemradio" aria-checked="true"><span>All changes</span><span class="count">3</span></button>
-                <button data-scope="staged" role="menuitemradio" aria-checked="false"><span>Staged changes</span><span class="count">2</span></button>
-                <button data-scope="unstaged" role="menuitemradio" aria-checked="false"><span>Unstaged changes</span><span class="count">1</span></button>
-              </div>
-            </div>
-            <div class="actions">
-              <button class="tool" title="Find in diffs (⌘F)" aria-label="Find in diffs">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-              </button>
-              <button class="tool" id="aiBtn" title="AI review (read-only)" aria-label="Toggle AI review" aria-pressed="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.2l-1.8-5.6L4.5 10.8 10.2 9z"/><path d="M18.5 3.5v3M17 5h3" opacity=".6"/></svg>
-              </button>
-              <div class="view-wrap">
-                <button class="tool" id="viewBtn" title="View options (⌘⇧V)" aria-label="View options" aria-expanded="false">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="1" x2="7" y1="14" y2="14"/><line x1="9" x2="15" y1="8" y2="8"/><line x1="17" x2="23" y1="16" y2="16"/></svg>
-                </button>
-                <div class="view-pop" id="viewPop" role="dialog" aria-label="View options" hidden>
-                  <div class="pop-row">
-                    <span class="pop-label">Diff</span>
-                    <div class="seg"><button class="on">Split</button><button>Unified</button></div>
-                  </div>
-                  <div class="pop-row">
-                    <span class="pop-label">Group</span>
-                    <div class="seg"><button class="on">None</button><button>Kind</button><button>AI</button></div>
-                  </div>
-                  <div class="pop-sep"></div>
-                  <label class="check"><span class="box on"></span>Word wrap</label>
-                  <label class="check"><span class="box"></span>Show whitespace</label>
-                  <div class="pop-row">
-                    <span class="pop-label">Terminal</span>
-                    <div class="seg"><button class="on">Bottom</button><button>Right</button></div>
-                  </div>
-                </div>
-              </div>
-              <div class="more-wrap">
-                <button class="tool" id="moreBtn" title="More" aria-label="More" aria-expanded="false">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
-                </button>
-                <div class="menu more-menu" id="moreMenu" role="menu" hidden>
-                  <button role="menuitem">Open Folder…</button>
-                  <button role="menuitem">Browse Repository</button>
-                  <button role="menuitem">Terminal</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="win-body">
-          <aside class="side">
-            <div class="filter">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-              <input id="filterInput" placeholder="Filter files" autocomplete="off" aria-label="Filter files">
-            </div>
-
-            <div id="tree">
-              <div class="tree-row sel" data-file="gitignore">
-                <span class="ficon" style="color:var(--accent)">◆</span>
-                <span class="fname">.gitignore</span>
-                <span class="fcount"><b class="pc">+1</b> <b class="mc">−0</b></span>
-                <span class="letter l-m">M</span>
-              </div>
-              <div class="tree-row" data-file="maingo">
-                <span class="ficon" style="color:var(--blue)">∞</span>
-                <span class="fname">main.go</span>
-                <span class="fcount"><b class="pc">+2</b> <b class="mc">−0</b></span>
-                <span class="letter l-m">M</span>
-              </div>
-              <div class="tree-row" data-file="scratch">
-                <span class="ficon" style="color:var(--blue)">∞</span>
-                <span class="fname">scratch_demo.go</span>
-                <span class="fcount"><b class="pc">+12</b> <b class="mc">−0</b></span>
-                <span class="letter l-u">U</span>
-              </div>
-              <div class="tree-empty" id="treeEmpty">No matching files</div>
-            </div>
-
-            <span class="spacer"></span>
-            <div class="total" id="total">Total:&nbsp;<b class="pc" id="totA">+15</b>&nbsp;<b class="mc" id="totD">−0</b></div>
-            <button class="commit-btn" id="commitBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
-              Commit
-            </button>
-          </aside>
-
-          <div class="cards" id="cardsArea">
-            <div class="card ai-card" id="aiCard">
-              <div class="card-head">
-                <span class="ai-tag">AI</span><span style="font-weight:600">OpenCode</span><span style="color:var(--ink-3)">· read-only</span>
-                <span class="spacer"></span>
-                <button class="tool" style="width:26px;height:26px" id="aiClose" title="Dismiss" aria-label="Dismiss AI review">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                </button>
-              </div>
-              <div class="ai-note"><b>main.go:330</b><span>A scratch TODO that should not be committed — move it to an issue or drop it.</span></div>
-              <div class="ai-note"><b>Groups</b><span>Two intents: config (.gitignore) and experiments (main.go, scratch_demo.go).</span></div>
-            </div>
-
-            <div class="card" id="card-gitignore">
-              <div class="card-head">
-                <button class="caret-btn" aria-label="Collapse .gitignore" aria-expanded="true" style="display:flex;align-items:center">
-                  <span class="caret">▾</span>
-                </button>
-                <span class="ficon" style="color:var(--accent);font-size:13px">◆</span>
-                <span class="fn">.gitignore</span><span class="spacer"></span>
-                <span class="chip"><b class="pc">+1</b> <b class="mc">−0</b></span>
-                <button class="viewed" data-for="card-gitignore" aria-pressed="false"><span class="box"></span>Viewed</button>
-              </div>
-              <div class="card-body">
-                <div class="diff diff-split">
-                  <div class="half">
-                    <div class="ln"><span class="gutter">1</span><span class="ln-t">/build/</span></div>
-                    <div class="ln"><span class="gutter">2</span><span class="ln-t">/.mygo/</span></div>
-                    <div class="ln"><span class="gutter">3</span><span class="ln-t">mygo_windows_*.syso</span></div>
-                  </div>
-                  <div class="half">
-                    <div class="ln"><span class="gutter">1</span><span class="ln-t">/build/</span></div>
-                    <div class="ln"><span class="gutter">2</span><span class="ln-t">/.mygo/</span></div>
-                    <div class="ln"><span class="gutter">3</span><span class="ln-t">mygo_windows_*.syso</span></div>
-                    <div class="ln add"><span class="gutter">4</span><span class="ln-t"><span class="wi wa">.alma-snapshots</span></span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card" id="card-maingo">
-              <div class="card-head">
-                <button class="caret-btn" aria-label="Collapse main.go" aria-expanded="true" style="display:flex;align-items:center">
-                  <span class="caret">▾</span>
-                </button>
-                <span class="ficon" style="color:var(--blue);font-size:13px">∞</span>
-                <span class="fn">main.go</span><span class="spacer"></span>
-                <span class="chip"><b class="pc">+2</b> <b class="mc">−0</b></span>
-                <button class="viewed" data-for="card-maingo" aria-pressed="false"><span class="box"></span>Viewed</button>
-              </div>
-              <div class="card-body">
-                <div class="fold">
-                  <span class="fup" aria-hidden="true">⌃</span>
-                  <span id="foldLbl">326 unmodified lines</span>
-                  <span class="exp" id="expandAll" role="button" tabindex="0">Expand all</span>
-                  <span class="cm">func main() {</span>
-                </div>
-                <div class="ctx-wrap" id="ctxWrap">
-                  <div class="diff diff-split">
-                    <div class="half">
-                      <div class="ln ctx"><span class="gutter">321</span><span class="ln-t">  <span class="cm">// 320 lines of setup above</span></span></div>
-                      <div class="ln ctx"><span class="gutter">322</span><span class="ln-t">  <span class="fnc">setup</span>()</span></div>
-                      <div class="ln ctx"><span class="gutter">323</span><span class="ln-t">  <span class="fnc">load</span>()</span></div>
-                      <div class="ln ctx"><span class="gutter">324</span><span class="ln-t">  <span class="fnc">serve</span>()</span></div>
-                      <div class="ln ctx"><span class="gutter">325</span><span class="ln-t">  err <span class="op">:=</span> <span class="fnc">wait</span>()</span></div>
-                      <div class="ln ctx"><span class="gutter">326</span><span class="ln-t">  <span class="kw">if</span> err <span class="op">!=</span> <span class="kw">nil</span> {</span></div>
-                    </div>
-                    <div class="half"></div>
-                  </div>
-                </div>
-                <div class="diff diff-split">
-                  <div class="half">
-                    <div class="ln"><span class="gutter">327</span><span class="ln-t">    <span class="fnc">log</span>.<span class="fnc">Fatal</span>(err)</span></div>
-                    <div class="ln"><span class="gutter">328</span><span class="ln-t">  }</span></div>
-                    <div class="ln"><span class="gutter">329</span><span class="ln-t">}</span></div>
-                  </div>
-                  <div class="half">
-                    <div class="ln"><span class="gutter">327</span><span class="ln-t">    <span class="fnc">log</span>.<span class="fnc">Fatal</span>(err)</span></div>
-                    <div class="ln"><span class="gutter">328</span><span class="ln-t">  }</span></div>
-                    <div class="ln"><span class="gutter">329</span><span class="ln-t">}</span></div>
-                    <div class="ln add"><span class="gutter">330</span><span class="ln-t"></span></div>
-                    <div class="ln add"><span class="gutter">331</span><span class="ln-t">  <span class="cm">// TODO scratch line for screenshot</span></span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card" id="card-scratch">
-              <div class="card-head">
-                <button class="caret-btn" aria-label="Collapse scratch_demo.go" aria-expanded="true" style="display:flex;align-items:center">
-                  <span class="caret">▾</span>
-                </button>
-                <span class="ficon" style="color:var(--blue);font-size:13px">∞</span>
-                <span class="fn">scratch_demo.go</span><span class="spacer"></span>
-                <span class="chip"><b class="pc">+12</b> <b class="mc">−0</b></span>
-                <button class="viewed" data-for="card-scratch" aria-pressed="false"><span class="box"></span>Viewed</button>
-              </div>
-              <div class="card-body">
-                <div class="diff diff-split">
-                  <div class="half"></div>
-                  <div class="half">
-                    <div class="ln add"><span class="gutter">1</span><span class="ln-t"><span class="kw">package</span> main</span></div>
-                    <div class="ln add"><span class="gutter">2</span></div>
-                    <div class="ln add"><span class="gutter">3</span><span class="ln-t"><span class="kw">import</span> <span class="str">"fmt"</span></span></div>
-                    <div class="ln add"><span class="gutter">4</span></div>
-                    <div class="ln add"><span class="gutter">5</span><span class="ln-t"><span class="cm">// Demo is a scratch function.</span></span></div>
-                    <div class="ln add"><span class="gutter">6</span><span class="ln-t"><span class="kw">func</span> <span class="fnc">Demo</span>(n int) <span class="ty">string</span> {</span></div>
-                    <div class="ln add"><span class="gutter">7</span><span class="ln-t">    total <span class="op">:=</span> <span class="num">0</span></span></div>
-                    <div class="ln add"><span class="gutter">8</span><span class="ln-t">    <span class="kw">for</span> i <span class="op">:=</span> <span class="num">1</span>; i <span class="op">&lt;=</span> n; i<span class="op">++</span> {</span></div>
-                    <div class="ln add"><span class="gutter">9</span><span class="ln-t">        total <span class="op">+=</span> i <span class="op">*</span> i</span></div>
-                    <div class="ln add"><span class="gutter">10</span><span class="ln-t">    }</span></div>
-                    <div class="ln add"><span class="gutter">11</span><span class="ln-t">    <span class="kw">return</span> fmt.<span class="fnc">Sprintf</span>(<span class="str">"sum of squares up to %d = %d"</span>, n, total)</span></div>
-                    <div class="ln add"><span class="gutter">12</span><span class="ln-t">}</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="toast" id="toast">Committed 2 files</div>
-
-        <div class="overlay" id="overlay">
-          <div class="modal" role="dialog" aria-modal="true" aria-label="Commit changes">
-            <h4>◎ Commit changes</h4>
-            <input id="subj" aria-label="Commit subject" placeholder="Subject" value="chore: ignore .alma-snapshots">
-            <textarea id="body" aria-label="Commit description" placeholder="Description (optional)"></textarea>
-            <div class="m-list" id="mList">
-              <div class="m-row on" data-add="1" data-del="0" role="checkbox" aria-checked="true" tabindex="0"><span class="cb"></span>.gitignore</div>
-              <div class="m-row on" data-add="2" data-del="0" role="checkbox" aria-checked="true" tabindex="0"><span class="cb"></span>main.go</div>
-              <div class="m-row" data-add="12" data-del="0" role="checkbox" aria-checked="false" tabindex="0"><span class="cb"></span>scratch_demo.go</div>
-            </div>
-            <div class="m-foot">
-              <button class="m-cancel" id="mCancel">Cancel</button>
-              <button class="m-commit" id="mCommit">Commit 2 files · <span class="pc">+3</span> <span class="mc">−0</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <figure class="shot">
+        <img src="screenshot.png" width="1280" height="860" alt="Diffscope reviewing a repository's changes: the mode rail on the left, the navigator's file tree, and one continuous split diff with syntax highlighting">
+      </figure>
     </div>
   </div>
 </header>
@@ -854,13 +405,9 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
       </div>
 
       <div class="cell wide reveal">
-        <div class="ic" style="color:var(--purple);background:color-mix(in srgb,var(--purple) 12%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4.5 4.5 0 0 0-4.5 4.5c0 1.2-2.5 2.4-2.5 4.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3c0-2.1-2.5-3.3-2.5-4.5A4.5 4.5 0 0 0 12 3z"/><circle cx="12" cy="18.5" r="2"/></svg></div>
-        <h3>An AI pass before you start</h3>
-        <p>Claude Code, Codex, OpenCode or Pi — whichever you already signed in to — summarizes the change, groups files by intent and points at the lines worth reading. Read-only, kept until you ask again.</p>
-        <div class="ai-preview" aria-hidden="true">
-          <div><span class="sq"></span><span class="nm">main.go:330</span><span class="rest">Scratch TODO looks accidental.</span></div>
-          <div><span class="sq"></span><span class="nm">Groups</span><span class="rest">config · experiments</span></div>
-        </div>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 7-7"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div>
+        <h3>Commit without leaving the diff</h3>
+        <p>The dock at the bottom of the navigator takes the files you choose, a subject and a description. The diff stays on screen the whole time, and other staged work stays staged.</p>
       </div>
 
       <div class="cell wide reveal">
@@ -903,8 +450,8 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
       <p>The whole window is one retained tree of UI elements, drawn by MyGo on the GPU. No webview, no embedded browser, no JavaScript runtime — just Go, system fonts, the system theme and the accent color.</p>
       <ul>
         <li><span class="tick">✓</span><span><b>Work off the main thread.</b> Git commands, file reads and agent runs happen in the background; late results are dropped by generation, so a slow command never paints over fresh state.</span></li>
-        <li><span class="tick">✓</span><span><b>Rebuild only what changed.</b> A file's contents arriving rebuilds that card — not the review.</span></li>
-        <li><span class="tick">✓</span><span><b>Keyboard first.</b> <kbd>⌘K</kbd> commands, <kbd>⌘P</kbd> files, <kbd>J</kbd>/<kbd>K</kbd> hunks, <kbd>N</kbd> AI notes, <kbd>⌃`</kbd> terminal.</span></li>
+        <li><span class="tick">✓</span><span><b>Rebuild only what changed.</b> A file's contents arriving rebuilds that file's lines — not the review.</span></li>
+        <li><span class="tick">✓</span><span><b>Keyboard first.</b> <kbd>⌘K</kbd> commands, <kbd>⌘P</kbd> files, <kbd>J</kbd>/<kbd>K</kbd> hunks, <kbd>⌃`</kbd> terminal.</span></li>
       </ul>
     </div>
     <div class="code reveal" aria-hidden="true">
@@ -933,21 +480,19 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
     </div>
     <div class="keys reveal">
       <div>
-        <div class="key-row"><span>Command bar</span><kbd>⌘K</kbd></div>
+        <div class="key-row"><span>Command bar</span><kbd>⌘K</kbd> <kbd>⌘⇧P</kbd></div>
         <div class="key-row"><span>Filter files</span><kbd>⌘P</kbd></div>
         <div class="key-row"><span>Find in diffs</span><kbd>⌘F</kbd></div>
         <div class="key-row"><span>Next / previous hunk</span><kbd>J</kbd> <kbd>K</kbd></div>
         <div class="key-row"><span>Comment on the hunk</span><kbd>Enter</kbd></div>
         <div class="key-row"><span>Copy comments as Markdown</span><kbd>⌘⇧M</kbd></div>
-        <div class="key-row"><span>Next / previous AI note</span><kbd>N</kbd> <kbd>⇧N</kbd></div>
       </div>
       <div>
         <div class="key-row"><span>Files / History / PRs</span><kbd>⌘1</kbd>–<kbd>⌘3</kbd></div>
         <div class="key-row"><span>Repository</span><kbd>⌘4</kbd></div>
-        <div class="key-row"><span>Toggle sidebar</span><kbd>⌘⇧B</kbd></div>
+        <div class="key-row"><span>Toggle the navigator</span><kbd>⌘⇧B</kbd></div>
         <div class="key-row"><span>Terminal / new terminal</span><kbd>⌃`</kbd> <kbd>⌃⇧`</kbd></div>
-        <div class="key-row"><span>Review with AI</span><kbd>⌘⇧I</kbd></div>
-        <div class="key-row"><span>Commit…</span><kbd>⌘⇧↵</kbd></div>
+        <div class="key-row"><span>Commit…</span><kbd>⌘↩</kbd></div>
         <div class="key-row"><span>Toggle word wrap</span><kbd>⌥Z</kbd></div>
         <div class="key-row"><span>All the shortcuts</span><kbd>⇧?</kbd></div>
       </div>
@@ -966,7 +511,7 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
     <div class="use reveal">
       <h3><span class="n">01</span> Uncommitted changes</h3>
       <code><b>diffscope</b></code>
-      <p>Run it inside a repository. Switch between All changes, Staged changes and Unstaged changes from the scope menu beside the branch.</p>
+      <p>Run it inside a repository. Switch between All changes, Staged changes and Unstaged changes from the control in the title bar, beside the branch.</p>
     </div>
     <div class="use reveal">
       <h3><span class="n">02</span> A commit</h3>
@@ -987,7 +532,7 @@ footer .right{margin-left:auto;font-family:var(--mono);font-size:11px}
     <div class="download reveal">
       <div class="txt">
         <h3>Download Diffscope for macOS</h3>
-        <p>A signed universal app in a disk image. Drag it to Applications and run <code style="display:inline;padding:0;border:0;background:none">Diffscope → Install Command Line Tool…</code>.</p>
+        <p>An ad-hoc signed universal app in a disk image. Drag it to Applications and run <code style="display:inline;padding:0;border:0;background:none">Diffscope → Install Command Line Tool…</code>.</p>
         <div class="note">Requires macOS 12 or later · MIT licensed · source on GitHub</div>
       </div>
       <a class="btn btn-primary" href="https://github.com/volcanicll/diffscope/releases/latest">
@@ -1031,211 +576,6 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
 /* ---------- nav border on scroll ---------- */
 const nav = $("#nav");
 addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 10), { passive: true });
-
-/* ---------- scope menu, view options, more ---------- */
-const SCOPE = {
-  all:       { files: ["gitignore", "maingo", "scratch"], a: 15, d: 0 },
-  staged:    { files: ["gitignore", "maingo"],            a: 3,  d: 0 },
-  unstaged:  { files: ["scratch"],                        a: 12, d: 0 }
-};
-let scope = "all";
-const cardOf = name => document.getElementById("card-" + name);
-const scopeBtn = $("#scopeBtn"), scopeMenu = $("#scopeMenu"), scopeLabel = $("#scopeLabel");
-const viewBtn = $("#viewBtn"), viewPop = $("#viewPop");
-const moreBtn = $("#moreBtn"), moreMenu = $("#moreMenu");
-const scopeNames = { all: "All changes", staged: "Staged changes", unstaged: "Unstaged changes" };
-function closeMenus(except) {
-  [scopeMenu, viewPop, moreMenu].forEach(el => { if (el !== except) el.hidden = true; });
-  scopeBtn.setAttribute("aria-expanded", String(!scopeMenu.hidden));
-  viewBtn.setAttribute("aria-expanded", String(!viewPop.hidden));
-  moreBtn.setAttribute("aria-expanded", String(!moreMenu.hidden));
-}
-function setScope(next) {
-  if (next === scope) { closeMenus(); return; }
-  scope = next;
-  scopeLabel.textContent = scopeNames[next];
-  $$("#scopeMenu button").forEach(b => {
-    const on = b.dataset.scope === next;
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-checked", String(on));
-  });
-  const visible = new Set(SCOPE[next].files);
-  $$(".card:not(.ai-card)").forEach(card => {
-    const show = visible.has(card.id.replace("card-", ""));
-    if (show) {
-      card.classList.remove("none");
-      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove("hide")));
-    } else {
-      card.classList.add("hide");
-      setTimeout(() => { if (!visible.has(card.id.replace("card-", ""))) card.classList.add("none"); }, 240);
-    }
-  });
-  $("#totA").textContent = "+" + SCOPE[next].a;
-  $("#totD").textContent = "−" + SCOPE[next].d;
-  $("#treeEmpty").style.display = "none";
-  $$("#tree .tree-row").forEach(r => r.classList.toggle("off", !visible.has(r.dataset.file)));
-  closeMenus();
-}
-$$("#scopeMenu button").forEach(b => b.addEventListener("click", () => setScope(b.dataset.scope)));
-scopeBtn.addEventListener("click", e => {
-  e.stopPropagation();
-  const open = scopeMenu.hidden;
-  closeMenus(scopeMenu);
-  scopeMenu.hidden = !open;
-  scopeBtn.setAttribute("aria-expanded", String(open));
-});
-viewBtn.addEventListener("click", e => {
-  e.stopPropagation();
-  const open = viewPop.hidden;
-  closeMenus(viewPop);
-  viewPop.hidden = !open;
-  viewBtn.setAttribute("aria-expanded", String(open));
-});
-moreBtn.addEventListener("click", e => {
-  e.stopPropagation();
-  const open = moreMenu.hidden;
-  closeMenus(moreMenu);
-  moreMenu.hidden = !open;
-  moreBtn.setAttribute("aria-expanded", String(open));
-});
-$$("#moreMenu button").forEach(b => b.addEventListener("click", () => closeMenus()));
-document.addEventListener("click", e => {
-  if (!e.target.closest(".scope-wrap,.view-wrap,.more-wrap")) closeMenus();
-});
-addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
-
-/* The tabs and the view options are visual in this demo. */
-$$(".tabs button").forEach(b => b.addEventListener("click", () => {
-  $$(".tabs button").forEach(x => {
-    x.classList.toggle("on", x === b);
-    x.setAttribute("aria-selected", String(x === b));
-  });
-}));
-$$(".view-pop .seg").forEach(seg => seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-  seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-})));
-$$(".view-pop .check").forEach(label => label.addEventListener("click", () => {
-  label.querySelector(".box").classList.toggle("on");
-}));
-
-/* ---------- sidebar: selection, scroll-to-card, filter ---------- */
-$$("#tree .tree-row").forEach(row => row.addEventListener("click", () => {
-  $$("#tree .tree-row").forEach(r => r.classList.remove("sel"));
-  row.classList.add("sel");
-  const card = cardOf(row.dataset.file);
-  if (card && !card.classList.contains("none")) {
-    $("#cardsArea").scrollTo({ top: card.offsetTop - 8, behavior: "smooth" });
-  }
-}));
-$("#filterInput").addEventListener("input", e => {
-  const q = e.target.value.trim().toLowerCase();
-  let any = false;
-  $$("#tree .tree-row").forEach(r => {
-    const inScope = SCOPE[scope].files.includes(r.dataset.file);
-    const match = r.querySelector(".fname").textContent.toLowerCase().includes(q) && inScope;
-    r.classList.toggle("off", !match);
-    if (match) any = true;
-  });
-  $("#treeEmpty").style.display = any ? "none" : "block";
-});
-
-/* ---------- collapse cards ---------- */
-function setCollapsed(card, col) {
-  const body = card.querySelector(".card-body");
-  const caret = card.querySelector(".caret-btn");
-  if (col) {
-    body.style.maxHeight = body.scrollHeight + "px";
-    requestAnimationFrame(() => { card.classList.add("collapsed"); body.style.maxHeight = "0"; });
-  } else {
-    card.classList.remove("collapsed");
-    body.style.maxHeight = body.scrollHeight + "px";
-  }
-  if (caret) caret.setAttribute("aria-expanded", String(!col));
-}
-$$(".card:not(.ai-card)").forEach(card => {
-  card.querySelector(".caret-btn").addEventListener("click", () => setCollapsed(card, !card.classList.contains("collapsed")));
-});
-
-/* ---------- viewed ---------- */
-$$(".viewed").forEach(btn => btn.addEventListener("click", () => {
-  const card = document.getElementById(btn.dataset.for);
-  const done = btn.classList.toggle("done");
-  btn.setAttribute("aria-pressed", String(done));
-  btn.classList.remove("pop");
-  void btn.offsetWidth;
-  btn.classList.add("pop");
-  card.classList.toggle("is-viewed", done);
-  setCollapsed(card, done);
-}));
-
-/* ---------- expand context ---------- */
-const expandBtn = $("#expandAll");
-const ctxWrap = $("#ctxWrap");
-function toggleContext() {
-  const open = ctxWrap.classList.toggle("open");
-  expandBtn.textContent = open ? "Collapse" : "Expand all";
-  $("#foldLbl").textContent = open ? "0 unmodified lines hidden" : "326 unmodified lines";
-  expandBtn.setAttribute("aria-expanded", String(open));
-}
-expandBtn.addEventListener("click", toggleContext);
-expandBtn.addEventListener("keydown", e => {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleContext(); }
-});
-
-/* ---------- AI card ---------- */
-const aiCard = $("#aiCard");
-const aiBtn = $("#aiBtn");
-aiBtn.addEventListener("click", () => {
-  const hidden = aiCard.classList.toggle("hidden");
-  aiBtn.setAttribute("aria-pressed", String(!hidden));
-});
-$("#aiClose").addEventListener("click", () => {
-  aiCard.classList.add("hidden");
-  aiBtn.setAttribute("aria-pressed", "false");
-});
-
-/* ---------- commit modal ---------- */
-const overlay = $("#overlay");
-const list = $("#mList");
-const commitBtn = $("#mCommit");
-const toast = $("#toast");
-function recount() {
-  let a = 0, d = 0, n = 0;
-  list.querySelectorAll(".m-row.on").forEach(row => {
-    a += +row.dataset.add;
-    d += +row.dataset.del;
-    n++;
-  });
-  commitBtn.innerHTML = "Commit " + n + " files · <span class='pc'>+" + a + "</span> <span class='mc'>−" + d + "</span>";
-  return n;
-}
-list.querySelectorAll(".m-row").forEach(row => {
-  const toggle = () => {
-    const on = row.classList.toggle("on");
-    row.setAttribute("aria-checked", String(on));
-    recount();
-  };
-  row.addEventListener("click", toggle);
-  row.addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
-  });
-});
-$("#commitBtn").addEventListener("click", () => {
-  recount();
-  overlay.classList.add("open");
-  $("#subj").focus();
-});
-$("#mCancel").addEventListener("click", () => overlay.classList.remove("open"));
-overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("open"); });
-addEventListener("keydown", e => { if (e.key === "Escape") overlay.classList.remove("open"); });
-commitBtn.addEventListener("click", () => {
-  const n = recount();
-  toast.textContent = n ? "Committed " + n + " files" : "Nothing selected";
-  overlay.classList.remove("open");
-  toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 2200);
-});
-recount();
 
 /* ---------- reveal on scroll ---------- */
 const io = new IntersectionObserver(entries => {
