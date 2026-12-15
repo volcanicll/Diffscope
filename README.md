@@ -8,7 +8,7 @@ accent color, dark mode, menus and vibrancy.
 [Website](https://volcanicll.github.io/Diffscope/) ·
 [Download](https://github.com/volcanicll/Diffscope/releases)
 
-<img src="docs/screenshot.png" width="1128" alt="Diffscope reviewing a repository's changes: the mode rail, the navigator's file tree, and one continuous split diff with syntax highlighting" />
+<img src="site/screenshot.png" width="1280" alt="Diffscope reviewing a repository's changes: the mode rail, the navigator's file tree, and one continuous split diff with syntax highlighting" />
 
 ## Features
 
@@ -21,10 +21,11 @@ accent color, dark mode, menus and vibrancy.
   (the Licht and Dunkel palettes) and word-level change highlighting. New
   and deleted files show in one column.
 - **A stable frame**: the mode rail keeps Changes, History, Pull requests
-  and Repository in place, and the navigator beside it lists the files,
-  commits, pull requests or work-tree files of the mode. The title bar
-  holds the repository, branch and scope — or the commit, branch or pull
-  request being reviewed — so hiding the navigator loses no context.
+  (only when the repository has a GitHub remote) and Repository in place,
+  and the navigator beside it lists the files, commits, pull requests or
+  work-tree files of the mode. The title bar holds the repository, branch
+  and scope — or the commit, branch or pull request being reviewed — so
+  hiding the navigator loses no context.
 - **Viewed files**: marking a file viewed collapses it, and it opens again
   once it changes. Generated files (lockfiles, `*.min.js`, protobufs,
   snapshots, …) and dependency folders (`node_modules`, `vendor`, `dist`,
@@ -62,7 +63,7 @@ accent color, dark mode, menus and vibrancy.
   an approval or a request for changes. A quiet banner says when new
   commits are pushed.
 - **Find in diffs** (<kbd>⌘F</kbd>), a **file filter** (<kbd>⌘P</kbd>) and a
-  **command bar** (<kbd>⌘K</kbd>).
+  **command bar** (<kbd>⌘K</kbd> or <kbd>⌘⇧P</kbd>).
 - Image previews of changed pictures; a file tree with change counts and
   status letters; a banner when the work tree changes; a welcome screen
   with the recent repositories when what opens is not a repository.
@@ -106,7 +107,7 @@ Recent** lists the ten opened lately. **File → Open Commit…**
 
 | Keys | |
 |---|---|
-| <kbd>⌘K</kbd> | Command bar |
+| <kbd>⌘K</kbd> / <kbd>⌘⇧P</kbd> | Command bar |
 | <kbd>⌘P</kbd> | Filter files |
 | <kbd>⌘F</kbd> | Find in diffs |
 | <kbd>⌘1</kbd> / <kbd>⌘2</kbd> / <kbd>⌘3</kbd> / <kbd>⌘4</kbd> | Changes / History / Pull requests / Repository |
@@ -145,6 +146,8 @@ windows as the file changes:
     "diffStyle": "split",          // or "unified"
     "editorCommand": "",           // e.g. "zed {file}:{line}"
     "githubToken": "",             // empty uses the GitHub CLI's (gh auth login)
+    "aiAgent": "",                 // claude, codex, opencode or pi
+    "aiModel": "",                 // the model of that agent, empty is its own
     "reviewCommentsPrefix": "# Address these Review Comments",
     "terminalPosition": "bottom",  // or "right"
     "showWhitespace": false,
@@ -155,7 +158,7 @@ windows as the file changes:
 ```
 
 The navigator always sits beside the mode rail, on the left; an older
-`sidebarPosition` value is ignored.
+`sidebarPosition` value is accepted and ignored.
 
 Files open in `$DIFFSCOPE_EDITOR` or `editorCommand` (`{file}`, `{line}` and
 `{repo}` are replaced), else VS Code, else the app the system opens them
@@ -166,9 +169,13 @@ review, or to read private ones, sign in with the GitHub CLI (`gh auth
 login`), or set `githubToken`, `$DIFFSCOPE_GITHUB_TOKEN`, `$GH_TOKEN` or
 `$GITHUB_TOKEN`.
 
-The window remembers, per repository inside `~/.diffscope`, which files
-were marked viewed, the navigator's width and whether it showed, and the
-terminal's size and whether it showed.
+What the window remembers is a file of its own, in the platform's user-data
+directory — `~/Library/Application Support/Diffscope/state.json` on macOS,
+`~/.config/Diffscope/state.json` on Linux, `%AppData%\Diffscope\state.json`
+on Windows. It holds the navigator's width and whether it showed, the
+terminal's size and whether it showed, the ten repositories opened lately,
+and, per repository, which files were marked viewed, the mode and scope,
+and the commit message left unfinished.
 
 ## Development
 
@@ -184,11 +191,11 @@ To release, push a tag: `git tag v0.1.0 && git push origin v0.1.0`. The
 Release workflow tests, builds the universal app and its disk image, and
 publishes them to a GitHub release, with the version of the tag.
 
-`DIFFSCOPE_SNAPSHOTS=<dir> go test .` saves PNGs of the views the tests
-drive, and `DIFFSCOPE_CAPTURE=<file.png>` makes the app save a picture of
-its window once loaded, then quit. `DIFFSCOPE_DEBUG=1` logs every git
-command with its duration, the frames that take more than 4 ms to build, and
-whenever the main thread keeps work waiting over 30 ms.
+`DIFFSCOPE_SNAPSHOTS=<dir> go test ./internal/app` saves PNGs of the views
+the tests drive, and `DIFFSCOPE_CAPTURE=<file.png>` makes the app save a
+picture of its window once loaded, then quit. `DIFFSCOPE_DEBUG=1` logs every
+git command with its duration, the frames that take more than 4 ms to build,
+and whenever the main thread keeps work waiting over 30 ms.
 `DIFFSCOPE_NAME=<name>` runs a build apart from the installed app, which
 would otherwise take its windows. `DIFFSCOPE_CPUPROFILE=<file>` and
 `DIFFSCOPE_STARTUP_PROFILE=<file>` write CPU profiles.
@@ -199,25 +206,24 @@ local address. Pushes that change `site/` deploy it to GitHub Pages
 (https://volcanicll.github.io/Diffscope/) through
 `.github/workflows/pages.yml`.
 
-The code is in a few parts:
+The code is in three layers:
 
-- `internal/git`: the repository through the `git` command: changes,
-  history, branches, commits, generated files, file contents
-  (`git cat-file --batch`).
-- `internal/diff`: parsing patches, and word-level differences.
-- `internal/highlight`: syntax highlighting with Chroma.
-- `internal/github`: pull requests, through `gh` or a token.
-- `internal/agent`: the coding agents' review, kept behind a disabled flag.
-- `internal/fileicon`: the file tree's icons.
-- `internal/vt`: the terminal emulator, adapted from
-  `charmbracelet/x/vt`, with the reflow that re-wraps the screen and
-  scrollback when the panel's width changes. `internal/shellenv` gives the
-  shell the login environment the app found; the session ends the shell's
-  process group itself.
-- The `main` package: the window and its views (`view.go`, `rail.go`,
-  `sidebar.go`, `diffview.go`, `browse.go`, `commit.go`, `palette.go`,
-  `terminal.go`), the rows of the diff surface (`rows.go`), the file kinds
-  (`groups.go`), comments, find, settings and menus.
+- `main.go`: the entry point, and nothing else.
+- `internal/app`: the window and its views — the frame (`view.go`,
+  `rail.go`, `sidebar.go`), the document (`diffview.go`, `rows.go`,
+  `spans.go`), the navigator's modes (`browse.go`, `pull.go`,
+  `pullview.go`), the commit dock (`commit.go`), the terminal
+  (`terminal.go`), the command bar and the sheets (`palette.go`), the
+  comments and the annotation index (`comments.go`, `annotations.go`),
+  the file kinds (`groups.go`), the load (`load.go`), the settings and the
+  state (`config.go`), and the menus (`menu.go`).
+- `internal/*`: the libraries the window needs — `git` (the repository
+  through the `git` command), `diff` (patches and word-level differences),
+  `highlight` (syntax highlighting with Chroma), `github` (pull requests,
+  through `gh` or a token), `agent` (the coding agents' review, kept behind
+  a disabled flag), `fileicon` (the file tree's icons), `vt` (the terminal
+  emulator, adapted from `charmbracelet/x/vt`), `shellenv` (the shell's
+  login environment) and `proc` (the commands the app runs).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how a review travels from a `git`
 command to the screen.
@@ -230,3 +236,7 @@ beyond GitHub, Markdown previews, editing files in place, definition
 lookup, `a..b` ranges, and separate cards for the staged and unstaged parts
 of a file (Diffscope shows a file's changes against `HEAD` as one; the
 title bar's All / Staged / Unstaged control switches between them).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

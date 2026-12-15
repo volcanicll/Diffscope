@@ -3,3 +3,4 @@
 mygo_windows_*.syso
 /diffscope
 .alma-snapshots
+.zcode

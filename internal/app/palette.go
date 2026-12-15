@@ -86,7 +86,7 @@ func (w *window) commands() []command {
 			}
 		}},
 		{title: "Open File in Editor", hint: selected, keys: "⌘⇧O", run: w.openCurrent},
-		{title: "Toggle Sidebar", keys: "⌘⇧B", run: w.toggleSidebar},
+		{title: "Toggle Navigator", keys: "⌘⇧B", run: w.toggleSidebar},
 		{title: "Toggle Terminal", keys: "⌃`", run: w.toggleTerminal},
 		{title: "New Terminal", keys: "⌃⇧`", run: w.newTerminal},
 		{title: "Terminal Position: Bottom", hint: pos, run: func() { w.setTerminalPos("bottom") }},
@@ -404,7 +404,7 @@ func (w *window) shortcutsHelp(c *ui.Context) {
 			{"Next / previous file", "⇧⌘] / ⇧⌘["}, {"Mark file viewed", "V"},
 			{"Toggle navigator", "⌘⇧B"},
 			{"Toggle terminal", "⌃`"}, {"Open file in editor", "⌘⇧O"}, {"Refresh changes", "⌘R"}}},
-		{"Search", [][2]string{{"Command bar", "⌘K"}, {"Filter files", "⌘P"}, {"Find in diffs", "⌘F"},
+		{"Search", [][2]string{{"Command bar", "⌘K / ⌘⇧P"}, {"Filter files", "⌘P"}, {"Find in diffs", "⌘F"},
 			{"Next / previous match", "↩ / ⇧↩"}, {"View options", "⌘⇧V"}, {"Close search", "Esc"}}},
 		{"Comments", [][2]string{{"Select a line", "Click"}, {"Comment on line or hunk", "↩"},
 			{"Post / add comment", "⌘↩"}, {"Discard or clear", "Esc"}}},

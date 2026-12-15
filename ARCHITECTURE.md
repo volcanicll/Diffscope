@@ -2,9 +2,11 @@
 
 Diffscope is one Go program on [MyGo](https://mygo.egoist.dev/), a retained
 UI toolkit that draws with the GPU. There is no webview and no server: a
-window is a tree of UI elements rebuilt, in part, as state changes. The
-packages `internal/*` hold what the window needs; the `main` package holds
-the window.
+window is a tree of UI elements rebuilt, in part, as state changes.
+
+The code is in three layers. `main.go` is the entry point and nothing else.
+`internal/app` holds the window and its views. `internal/*` holds the
+libraries the window needs.
 
 ```
 git command ──▶ internal/git ──▶ internal/diff ▲
@@ -17,12 +19,12 @@ agent CLI ───▶ internal/agent ──▶ analysis.go                     
 
 ## The window and its state
 
-`window` (window.go) holds everything a review is: the `source` it reviews
-(the work tree, a commit, a branch comparison or a pull request), its
-`*git.Repo`, the files `load()` produced, the viewed marks, the comments,
-the navigator's mode and selection, the commit dock, and the tool state
-(find, filter, terminal). One window reviews one repository; a second
-repository opens a second window (or the same one, when **File → Open
+`window` (`internal/app/window.go`) holds everything a review is: the
+`source` it reviews (the work tree, a commit, a branch comparison or a pull
+request), its `*git.Repo`, the files `load()` produced, the viewed marks,
+the comments, the navigator's mode and selection, the commit dock, and the
+tool state (find, filter, terminal). One window reviews one repository; a
+second repository opens a second window (or the same one, when **File → Open
 Folder…** is asked to).
 
 Two helpers drive every state change:
@@ -51,7 +53,7 @@ paints stale files over fresh ones.
      covers `staged` or not, which the file bar's badge shows;
    - a commit: `CommitDiff` against the first parent;
    - a branch comparison: `Compare` against the merge base;
-   - a pull request: `fetchPull` (pull.go) fetches `refs/pull/N/head` of
+   - a pull request: `fetchPull` (`pull.go`) fetches `refs/pull/N/head` of
      the repository's remote, then reads it as a branch comparison;
 
 3. preloads the first files' contents within `preloadBudget` (80 ms) so
@@ -101,7 +103,7 @@ The window is one frame around one document:
   replacement of it: closing it returns to the same review at the same
   scroll.
 - The Esc ladder (view.go's `shortcuts`) closes one layer at a time: the
-  commit dock, the AI sheet, the pull request description, the commit
+  commit dock, the AI strip, the pull request description, the commit
   message, the browsed file, then clears the selected line or hunk.
 
 ## The navigator and the views
@@ -112,16 +114,19 @@ The window is one frame around one document:
   carries status letters (M, A, D, U) and change counts, its disclosure
   opens on release, and a file's context menu (`fileMenu`) copies its
   paths, renames it or deletes it in the work tree; the file's bar offers
-  the same. A mode's list fades and slides in as it changes. The history
-  list calls `repo.Log()`; the pull requests list calls
+  the same. A mode's list fades and slides in as it changes. The tree is
+  cached, and rebuilt only when the filter, the find query or a
+  directory's disclosure changes.
+  The history list calls `repo.Log()`; the pull requests list calls
   `internal/github` for the open pulls of the remote (`upstream`, else
   `origin`). Its footer totals the change and opens the commit dock.
 - `commit.go`: the commit dock, at the bottom of the navigator while the
-  Changes mode shows. It takes the files whose checkboxes are on, writes
-  their paths to the index (`git add` / `git restore --staged` for the
-  rest), and commits with the subject and description given; other staged
-  work stays staged. The document is never unmounted: the dock takes 252 px
-  of the navigator, not of the code.
+  Changes mode shows. It takes the files whose checkboxes are on, stages
+  exactly those paths (`git add -A` with those pathspecs) and commits them
+  with the subject and description given; other staged work stays staged
+  and out of the commit, because the commit carries the same pathspecs and
+  git therefore commits those paths alone. The document is never unmounted:
+  the dock takes 252 px of the navigator, not of the code.
 - `diffview.go`: the document. A file header is an 8 px canvas band and a
   38 px sticky bar with the path, status, stats, annotation count and the
   Viewed button. A gap row is one 28 px boundary carrying both "⋯ N
@@ -131,12 +136,16 @@ The window is one frame around one document:
   hovered `+` comments on it. Word-level highlights, the find marks and
   the selection wash share the same line. Split and unified share the
   row model.
+- `annotations.go`: the index of what a line carries — the comments of the
+  review, the pull request's threads and the AI notes. It is rebuilt only
+  when the number of annotations changes, so painting a row does not scan
+  every annotation of the review.
 - `browse.go`: the Repository view, the files of the work tree. Choosing a
   file opens it over the document: source up to `browseMaxLines` lines,
   with the find bar (`updateBrowseMatches`), an image's bitmap, or an SVG
   drawn directly. It is a viewer, not an editor.
-- `palette.go`: the command bar (<kbd>⌘K</kbd>), the file filter
-  (<kbd>⌘P</kbd>) and the help sheet.
+- `palette.go`: the command bar (<kbd>⌘K</kbd> or <kbd>⌘⇧P</kbd>), the
+  file filter (<kbd>⌘P</kbd>) and the help sheet.
 - `comments.go`: the review comments, per file and line, held on the
   window, copied out as Markdown with the diff around them.
 - `groups.go`: the file kinds — code, tests, docs, config, dependencies,
@@ -170,6 +179,19 @@ The window is one frame around one document:
   one, and joining those again and again at passing widths would garble
   the text. A change of height alone only resizes.
 
+## The settings and the state
+
+`config.go` holds two things. The settings are the user's preferences, in
+`~/.diffscope/diffscope.jsonc`, read with JSONC's comments and trailing
+commas in mind, and watched so that a change reaches the open windows.
+
+The state is what the app remembers apart from the settings: the files
+viewed in each repository, the navigator's width and visibility, the
+terminal's layout, the repositories opened lately, and, per repository, the
+mode, the scope and the commit message left unfinished. It is one JSON file
+in the platform's user-data directory — `~/Library/Application Support/Diffscope/state.json`
+on macOS — written by `internal/app`'s `store`.
+
 ## The packages
 
 ### internal/git
@@ -187,7 +209,7 @@ process, which the browser and the diff view share.
 
 Parses a patch into `*File`, with hunks, lines and their pairs, and
 computes word-level differences for the changed lines of a hunk, which the
-view draws as spans (spans.go).
+view draws as spans (`internal/app/spans.go`).
 
 ### internal/highlight
 
@@ -238,24 +260,26 @@ terminal its login environment, so commands run as they do in Terminal.
 
 ## Testing
 
-`go test ./...` drives the packages, and the views too: `app_test.go` builds
-a window over a real temporary repository, without a real screen, and
-asserts on the elements of the frame — clicks in the navigator, comments
-added, a commit made from the dock — and `terminal_test.go` drives the
-terminal panel's tabs, hide button, divider and reflow.
-`DIFFSCOPE_SNAPSHOTS=<dir> go test .` writes each frame as a PNG to look
-at, which is how the palettes are checked by eye.
+`go test ./...` drives the packages, and the views too: `internal/app`'s
+`app_test.go` builds a window over a real temporary repository, without a
+real screen, and asserts on the elements of the frame — clicks in the
+navigator, comments added, a commit made from the dock — and
+`terminal_test.go` drives the terminal panel's tabs, hide button, divider
+and reflow.
+`DIFFSCOPE_SNAPSHOTS=<dir> go test ./internal/app` writes each frame as a
+PNG to look at, which is how the palettes are checked by eye.
 
 ## Environment
 
 | Variable | |
 |---|---|
 | `DIFFSCOPE_CAPTURE` | write a PNG of the window once loaded, then quit |
-| `DIFFSCOPE_CAPTURE_SETUP` | run a git setup script before the capture |
+| `DIFFSCOPE_CAPTURE_SETUP` | put the window in a state before the capture: `commit:<ref>`, `history`, `unified`, `comment`, `palette`, `find`, `wrap`, `pulls` |
 | `DIFFSCOPE_CPUPROFILE` | write a CPU profile |
 | `DIFFSCOPE_DEBUG` | log git commands, slow frames, main-thread stalls |
 | `DIFFSCOPE_EDITOR` | the editor command, over the settings |
 | `DIFFSCOPE_NAME` | run under another app name, apart from the installed app |
+| `DIFFSCOPE_NO_SHELL_PATH` | the shell's PATH is not searched, as in tests |
 | `DIFFSCOPE_SNAPSHOTS` | where the tests save their frames |
 | `DIFFSCOPE_STARTUP_PROFILE` | write a CPU profile of the first seconds |
 | `DIFFSCOPE_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` | a GitHub token, after the settings |
