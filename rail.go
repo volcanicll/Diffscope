@@ -60,6 +60,8 @@ func (w *window) showMode(tab int) {
 	if tab > w.repoTabIndex() {
 		tab = 0
 	}
+	w.tab = tab
+	go state.setUIState(w.repo.Root, w.tab, w.stageMode, w.subject, w.body)
 	switch tab {
 	case 0:
 		w.tab = 0

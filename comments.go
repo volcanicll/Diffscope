@@ -62,11 +62,13 @@ func (w *window) addComment(path string, sd side, start, line int) {
 	w.comments = slices.DeleteFunc(w.comments, func(c *comment) bool { return !c.pending() })
 	commentIDs++
 	w.comments = append(w.comments, &comment{id: commentIDs, path: path, side: sd, start: start, line: line, focus: true})
+	w.annotationIndex.key = ""
 	w.rowsDirty = true
 }
 
 func (w *window) deleteComment(c *comment) {
 	w.comments = slices.DeleteFunc(w.comments, func(o *comment) bool { return o == c })
+	w.annotationIndex.key = ""
 	w.rowsDirty = true
 }
 

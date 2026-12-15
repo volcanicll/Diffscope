@@ -186,6 +186,8 @@ func (w *window) buildTree() {
 	roots = append(roots, tree(ungrouped, "")...)
 	w.treeRoots = roots
 	w.treeItems = items
+	w.visibleTreeKey = ""
+	w.visibleTreeCache = nil
 }
 
 // statusColor is the color of a file's status letter.
@@ -465,6 +467,15 @@ type treeRow struct {
 
 // visibleTree lists the rows of the tree, inside the directories open.
 func (w *window) visibleTree() []treeRow {
+	key := fmt.Sprintf("%s|%s|%d|%d", w.filter, w.query, len(w.treeRoots), len(w.treeItems))
+	for k, closed := range w.closedDirs {
+		if closed {
+			key += "|" + k
+		}
+	}
+	if key == w.visibleTreeKey {
+		return w.visibleTreeCache
+	}
 	var rows []treeRow
 	var walk func(keys []string, depth int)
 	walk = func(keys []string, depth int) {
@@ -476,6 +487,7 @@ func (w *window) visibleTree() []treeRow {
 		}
 	}
 	walk(w.treeRoots, 0)
+	w.visibleTreeKey, w.visibleTreeCache = key, rows
 	return rows
 }
 
@@ -535,6 +547,7 @@ func (w *window) fileTree(c *ui.Context) {
 		if n.dir {
 			if row.Clicked() {
 				w.closedDirs[key] = !w.closedDirs[key]
+				w.visibleTreeKey = ""
 				choose(key)
 			}
 		} else {

@@ -28,6 +28,10 @@ type palette struct {
 	headerBg   ui.Color
 	pill       ui.Color // the background of counts and badges
 	hover      ui.Color // what is under the pointer
+	selection  ui.Color // selected line wash
+	activeLine ui.Color // active line rule and numbers
+	focus      ui.Color // keyboard focus ring
+	danger     ui.Color // conflict and destructive status
 	match      ui.Color // a match of the find bar
 	matchNow   ui.Color // the current match
 	viewed     ui.Color
@@ -72,13 +76,18 @@ var (
 		headerBg:   ui.Hex("#ffffff"),
 		pill:       ui.RGBA(127, 127, 127, 0.11),
 		hover:      ui.RGBA(127, 127, 127, 0.11),
-		match:      ui.RGBA(255, 216, 92, 0.65),
-		matchNow:   ui.RGBA(255, 176, 46, 0.96),
-		viewed:     ui.RGB(31, 122, 68),
-		ref:        ui.Hex("#c56e0e"),
-		modified:   ui.Hex("#a8690a"),
-		merged:     ui.Hex("#8250df"),
-		muted:      ui.RGBA(17, 17, 17, 0.48),
+		selection:  ui.RGBA(61, 135, 245, 0.13),
+		activeLine: ui.Hex("#3d87f5"),
+		focus:      ui.Hex("#3d87f5"),
+		danger:     ui.Hex("#c4232e"),
+
+		match:    ui.RGBA(255, 216, 92, 0.65),
+		matchNow: ui.RGBA(255, 176, 46, 0.96),
+		viewed:   ui.RGB(31, 122, 68),
+		ref:      ui.Hex("#c56e0e"),
+		modified: ui.Hex("#a8690a"),
+		merged:   ui.Hex("#8250df"),
+		muted:    ui.RGBA(17, 17, 17, 0.48),
 		term: termPalette{
 			fg:         ui.Hex("#333333"),
 			bg:         ui.Hex("#f9f9f7"),
@@ -115,13 +124,18 @@ var (
 		headerBg:   ui.Hex("#232323"),
 		pill:       ui.RGBA(127, 127, 127, 0.16),
 		hover:      ui.RGBA(127, 127, 127, 0.16),
-		match:      ui.RGBA(255, 216, 92, 0.38),
-		matchNow:   ui.RGBA(255, 176, 46, 0.80),
-		viewed:     ui.RGB(111, 208, 148),
-		ref:        ui.Hex("#eb9a3d"),
-		modified:   ui.Hex("#d4a72c"),
-		merged:     ui.Hex("#a371f7"),
-		muted:      ui.RGBA(230, 230, 230, 0.48),
+		selection:  ui.RGBA(90, 150, 255, 0.18),
+		activeLine: ui.Hex("#5a96ff"),
+		focus:      ui.Hex("#5a96ff"),
+		danger:     ui.Hex("#ff7b72"),
+
+		match:    ui.RGBA(255, 216, 92, 0.38),
+		matchNow: ui.RGBA(255, 176, 46, 0.80),
+		viewed:   ui.RGB(111, 208, 148),
+		ref:      ui.Hex("#eb9a3d"),
+		modified: ui.Hex("#d4a72c"),
+		merged:   ui.Hex("#a371f7"),
+		muted:    ui.RGBA(230, 230, 230, 0.48),
 		term: termPalette{
 			fg:         ui.Hex("#d6d6d6"),
 			bg:         ui.Hex("#101010"),

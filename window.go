@@ -82,6 +82,9 @@ type window struct {
 	// The sidebar.
 	sidebarShown bool
 	sidebarWidth float32
+	// visibleTreeCache is invalidated when the tree or its disclosure/filter state changes.
+	visibleTreeCache []treeRow
+	visibleTreeKey   string
 	// sidebarNow is the width the sidebar showed as it slid, 0 while it is
 	// closed and the toolbar holds its toggle.
 	sidebarNow   float32
@@ -107,15 +110,17 @@ type window struct {
 	dragWidth float32
 
 	// The diff surface.
-	rows       []row
-	rowsDirty  bool
-	list       ui.ListState
-	current    int // the file shown at the top of the surface
-	hscroll    map[string]float32
-	revealedAt time.Time
-	now        time.Time
-	charW      float32
-	charKey    string
+	rows      []row
+	rowsDirty bool
+	// Cached lookup tables keep row painting independent of annotation count.
+	annotationIndex annotationLookup
+	list            ui.ListState
+	current         int // the file shown at the top of the surface
+	hscroll         map[string]float32
+	revealedAt      time.Time
+	now             time.Time
+	charW           float32
+	charKey         string
 	// gutterDigits is the widest line number in the document, so that the
 	// numbers stay in one column from file to file.
 	gutterDigits int
@@ -415,24 +420,34 @@ func openWindowIn(dir string, src source, into *window) error {
 // repository.
 func newWindow(repo *git.Repo, src source) *window {
 	width, shown := state.layout()
+	tab, stage, subject, body := state.uiState(repo.Root)
 	w := &window{
-		repo:         repo,
-		launch:       src,
-		source:       src,
-		settings:     cfg.Get(),
-		sidebarShown: shown,
-		sidebarWidth: width,
-		historyLimit: historyPage,
-		viewed:       state.viewed(viewedKey(repo.Root, src)),
-		hscroll:      map[string]float32{},
-		closedDirs:   map[string]bool{},
-		commitTimes:  map[string]commitTime{},
-		reloaded:     map[string]bool{},
-		fileMatches:  map[int]bool{},
-		selFile:      -1,
-		selHunk:      -1,
-		prs:          map[source]*pullState{},
-		analyses:     map[source]*analysisState{},
+		repo:            repo,
+		launch:          src,
+		source:          src,
+		settings:        cfg.Get(),
+		sidebarShown:    shown,
+		sidebarWidth:    width,
+		historyLimit:    historyPage,
+		viewed:          state.viewed(viewedKey(repo.Root, src)),
+		hscroll:         map[string]float32{},
+		closedDirs:      map[string]bool{},
+		commitTimes:     map[string]commitTime{},
+		reloaded:        map[string]bool{},
+		fileMatches:     map[int]bool{},
+		annotationIndex: annotationLookup{},
+		list:            ui.ListState{},
+		selFile:         -1,
+		selHunk:         -1,
+		prs:             map[source]*pullState{},
+		analyses:        map[source]*analysisState{},
+	}
+	w.tab, w.stageMode, w.subject, w.body = tab, stage, subject, body
+	if w.tab < 0 || w.tab > 3 {
+		w.tab = 0
+	}
+	if w.stageMode < stageAll || w.stageMode > stageUnstaged {
+		w.stageMode = stageAll
 	}
 	w.gh, _ = findGitHubRemote(repo, github.Repo{})
 	if src.kind == sourcePull {
@@ -583,6 +598,7 @@ func (w *window) switchTo(src source) {
 		}
 	}
 	w.source = src
+	go state.setUIState(w.repo.Root, w.tab, w.stageMode, w.subject, w.body)
 	w.files, w.rows, w.commit, w.groups = nil, nil, nil, nil
 	w.pr = nil
 	if src.kind == sourcePull {

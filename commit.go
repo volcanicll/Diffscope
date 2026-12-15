@@ -13,6 +13,7 @@ import (
 // toggleCommit shows the commit view, or the review again.
 func (w *window) toggleCommit() {
 	w.commitOpen = !w.commitOpen
+	go state.setUIState(w.repo.Root, w.tab, w.stageMode, w.subject, w.body)
 	if w.commitOpen {
 		w.commitDone = ""
 		w.commitErr = ""

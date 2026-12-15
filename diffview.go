@@ -8,7 +8,6 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/volcanicll/diffscope/internal/diff"
-	"github.com/volcanicll/diffscope/internal/github"
 	"github.com/volcanicll/diffscope/internal/highlight"
 )
 
@@ -631,40 +630,18 @@ func (w *window) lineRow(c *ui.Context, pal *palette, f *fileState, r *row) {
 	})
 }
 
-// rowAnnotationInfo counts the comments, threads and notes on a row and
-// says what its marker should be.
+// rowAnnotationInfo counts annotations through the indexed lookup, keeping
+// paint cost proportional to visible rows rather than total review comments.
 func (w *window) rowAnnotationInfo(f *fileState, r *row) (n int, critical, ai bool) {
 	check := func(sd side, num int) {
 		if num == 0 {
 			return
 		}
-		for _, cm := range w.comments {
-			if cm.path == f.Path && cm.side == sd && cm.line == num {
-				n++
-			}
-		}
-		for _, nt := range w.notes[f.Path] {
-			if !nt.file && nt.side == sd && nt.line == num {
-				n++
-				ai = true
-				if nt.critical {
-					critical = true
-				}
-			}
-		}
-		for _, t := range w.threads(f.Path) {
-			if t.Outdated || t.Line != num {
-				continue
-			}
-			tsd := sideNew
-			if t.Side == github.Left {
-				tsd = sideOld
-			}
-			if tsd == sd {
-				n++
-			}
-		}
+		s := w.annotationSummary(f.Path, sd, num)
+		n += s.count
+		critical, ai = critical || s.critical, ai || s.ai
 	}
+
 	if w.splitFile(f) {
 		if s := w.sideOf(f, r, sideOld); s.present {
 			check(sideOld, s.num)
@@ -700,7 +677,7 @@ func (w *window) annotationGutter(c *ui.Context, pal *palette, f *fileState, r *
 	color := t.TextMuted
 	switch {
 	case critical:
-		color = t.Danger
+		color = pal.danger
 	case ai:
 		color = t.Accent
 	}
@@ -729,11 +706,12 @@ func (w *window) lineCell(c *ui.Context, pal *palette, f *fileState, r *row, s l
 	}
 	active := w.activeLine > 0 && w.activePath == f.Path && w.activeSide == sd && w.activeLine == s.num
 	if active {
-		numColor = c.Theme().Accent
+		numColor = pal.activeLine
 	}
 	cell := ui.Row(c).Grow(1).MinWidth(0).AlignItems(ui.Stretch).Background(bg)
 	if w.isSelectedLine(f, s) {
-		sel := c.Theme().Accent.Alpha(0.13)
+		sel := pal.selection
+
 		cell.Background(blend(bg, sel))
 		gutterBg = blend(gutterBg, sel)
 	} else if cell.Hovered() {
@@ -809,7 +787,7 @@ func (w *window) lineCell(c *ui.Context, pal *palette, f *fileState, r *row, s l
 		}
 		if active {
 			// The chosen line keeps a short accent rule beside its numbers.
-			ui.Box(c).Absolute().Left(numbers - 10).Top(2).Bottom(2).Width(2).Radius(1).Background(c.Theme().Accent)
+			ui.Box(c).Absolute().Left(numbers - 10).Top(2).Bottom(2).Width(2).Radius(1).Background(pal.activeLine)
 		}
 		plus := ui.ButtonBase(c).Absolute().Top((lh-18)/2).Left(numbers-9).Size(18, 18).Radius(5).Center().
 			Background(c.Theme().Accent).TextColor(c.Theme().AccentText).Label("Comment").Tooltip("Comment on this line").FocusRing(false)
@@ -835,6 +813,12 @@ func (w *window) lineCell(c *ui.Context, pal *palette, f *fileState, r *row, s l
 // lineSpans styles the code of a line: kept from frame to frame, apart from
 // the lines holding matches of the find bar, whose marks move.
 func (w *window) lineSpans(f *fileState, s lineSide, sd side, pal *palette, wordColor ui.Color) []ui.Span {
+	key := spanKey{hunk: s.hunk, index: s.index, num: int32(s.num), side: sd, dark: pal == &darkPalette}
+	if !w.searching() {
+		if spans, ok := f.spans[key]; ok {
+			return spans
+		}
+	}
 	var marks []mark
 	for _, rg := range s.words {
 		marks = append(marks, mark{Range: rg, color: wordColor})
@@ -852,7 +836,6 @@ func (w *window) lineSpans(f *fileState, s lineSide, sd side, pal *palette, word
 			return codeSpans(s.text, s.segs, marks, pal)
 		}
 	}
-	key := spanKey{hunk: s.hunk, index: s.index, num: int32(s.num), side: sd, dark: pal == &darkPalette}
 	if spans, ok := f.spans[key]; ok {
 		return spans
 	}

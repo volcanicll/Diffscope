@@ -250,6 +250,7 @@ func (w *window) setStage(mode int) {
 		return
 	}
 	w.stageMode = mode
+	go state.setUIState(w.repo.Root, w.tab, w.stageMode, w.subject, w.body)
 	w.load()
 }
 

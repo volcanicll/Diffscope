@@ -299,6 +299,11 @@ type storeData struct {
 	TermShown *bool   `json:"termShown"`
 	TermSplit float32 `json:"termSplit"`
 	TermWidth float32 `json:"termWidth"`
+	// UI state is per repository so switching windows restores the review context.
+	LastTab       map[string]int    `json:"lastTab,omitempty"`
+	LastStage     map[string]int    `json:"lastStage,omitempty"`
+	CommitSubject map[string]string `json:"commitSubject,omitempty"`
+	CommitBody    map[string]string `json:"commitBody,omitempty"`
 }
 
 // maxRecent is how many repositories File → Open Recent lists.
@@ -317,6 +322,18 @@ func (s *store) open() {
 	}
 	if s.data.Viewed == nil {
 		s.data.Viewed = map[string]map[string]string{}
+	}
+	if s.data.LastTab == nil {
+		s.data.LastTab = map[string]int{}
+	}
+	if s.data.LastStage == nil {
+		s.data.LastStage = map[string]int{}
+	}
+	if s.data.CommitSubject == nil {
+		s.data.CommitSubject = map[string]string{}
+	}
+	if s.data.CommitBody == nil {
+		s.data.CommitBody = map[string]string{}
 	}
 	if len(s.data.Recent) == 0 && s.data.LastRepository != "" {
 		s.data.Recent = []string{s.data.LastRepository}
@@ -388,6 +405,34 @@ func (s *store) termLayout() (split, width float32, shown bool) {
 func (s *store) setTermLayout(split, width float32, shown bool) {
 	s.mu.Lock()
 	s.data.TermSplit, s.data.TermWidth, s.data.TermShown = split, width, &shown
+	s.mu.Unlock()
+	s.save()
+}
+
+func (s *store) uiState(root string) (tab, stage int, subject, body string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	tab, stage = s.data.LastTab[root], s.data.LastStage[root]
+	subject, body = s.data.CommitSubject[root], s.data.CommitBody[root]
+	return
+}
+
+func (s *store) setUIState(root string, tab, stage int, subject, body string) {
+	s.mu.Lock()
+	if s.data.LastTab == nil {
+		s.data.LastTab = map[string]int{}
+	}
+	if s.data.LastStage == nil {
+		s.data.LastStage = map[string]int{}
+	}
+	if s.data.CommitSubject == nil {
+		s.data.CommitSubject = map[string]string{}
+	}
+	if s.data.CommitBody == nil {
+		s.data.CommitBody = map[string]string{}
+	}
+	s.data.LastTab[root], s.data.LastStage[root] = tab, stage
+	s.data.CommitSubject[root], s.data.CommitBody[root] = subject, body
 	s.mu.Unlock()
 	s.save()
 }
